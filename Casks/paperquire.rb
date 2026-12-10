@@ -2,39 +2,38 @@
 # Repo: github.com/paperquire/homebrew-paperquire
 #
 # Users install via:
-#   brew tap paperquire/paperquire
-#   brew install --cask paperquire
+#   brew install --cask paperquire/paperquire/paperquire
 #
 # To update: bump `version`, update `sha256`, push to the tap repo.
 # The CI publish script (homebrew/update-cask.sh) automates this on release.
 
 cask "paperquire" do
   version "0.3.1"
+  sha256 "0101f58d9cc617c4ffa434e736c3e0bcb396108ca3a2c7f543358257bb59545a"
 
-  on_arm do
-    url "https://github.com/paperquire/releases/releases/download/v#{version}/PaperQuire-#{version}-arm64.dmg",
-        verified: "github.com/paperquire/releases/"
-    sha256 "620171f49d9774b9d819501c59d6ed842fc157310c4fb896d2f796fba19bb248"
-  end
-  on_intel do
-    url "https://github.com/paperquire/releases/releases/download/v#{version}/PaperQuire-#{version}-x64.dmg",
-        verified: "github.com/paperquire/releases/"
-    sha256 :no_check # Intel build not yet available
-  end
-
+  url "https://github.com/paperquire/releases/releases/download/v#{version}/PaperQuire-#{version}-arm64.dmg"
   name "PaperQuire"
   desc "Markdown to branded PDF — desktop app with CLI"
   homepage "https://paperquire.com/"
 
-  depends_on macos: :ventura
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  auto_updates true
+  depends_on arch: :arm64
+  depends_on :macos
 
   app "PaperQuire.app"
-  binary "#{appdir}/PaperQuire.app/Contents/Resources/bin/paperquire", target: "paperquire"
+  binary "#{appdir}/PaperQuire.app/Contents/Resources/bin/paperquire"
 
   zap trash: [
     "~/.paperquire",
     "~/Library/Application Support/PaperQuire",
     "~/Library/Caches/com.paperquire.app",
+    "~/Library/Logs/PaperQuire",
     "~/Library/Preferences/com.paperquire.app.plist",
+    "~/Library/Saved Application State/com.paperquire.app.savedState",
   ]
 end
