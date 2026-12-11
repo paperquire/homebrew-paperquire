@@ -25,8 +25,17 @@ cask "paperquire" do
   depends_on arch: :arm64
   depends_on :macos
 
+  # The app's CLI wrapper finds the app from its own path, so a symlink to it on PATH would
+  # look for the app next to the symlink. A small shim calls the wrapper by its real path.
   app "PaperQuire.app"
-  binary "#{appdir}/PaperQuire.app/Contents/Resources/bin/paperquire"
+  binary "#{staged_path}/paperquire-shim.sh", target: "paperquire"
+
+  preflight_steps do
+    write_file "paperquire-shim.sh",
+               "#!/bin/sh\nexec '{{appdir}}/PaperQuire.app/Contents/Resources/bin/paperquire' \"$@\"\n",
+               base: :staged_path
+    set_permissions "paperquire-shim.sh", "755", base: :staged_path, recursive: false
+  end
 
   zap trash: [
     "~/.paperquire",
